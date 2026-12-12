@@ -378,8 +378,7 @@ function conectar() {
 
 async function init() {
   try {
-    const res = await fetch('data/pnp.json', { cache: 'no-store' });
-    const payload = await res.json();
+    const payload = await cargarDatos('data/pnp.json');
     const todos = payload.eventos.map((e) => {
       const [fecha, hora] = e.fecha.split(' ');
       const [y, m, d] = fecha.split('-').map(Number);
