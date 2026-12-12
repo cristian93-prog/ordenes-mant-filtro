@@ -182,7 +182,8 @@ function escapeHtml(str) {
 
 async function init() {
   try {
-    const payload = await cargarDatos('data/ordenes.json');
+    const res = await fetch('data/ordenes.json', { cache: 'no-store' });
+    const payload = await res.json();
     state.orders = payload.orders.map((o) => {
       const clean = {};
       Object.entries(o).forEach(([k, v]) => { clean[k] = escapeHtml(v); });

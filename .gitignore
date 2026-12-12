@@ -3,4 +3,3 @@ node_modules/
 *.xlsx
 scripts/actualizar-pnp.log
 scripts/.pnp-ultima-huella.txt
-cloudflare-sitio/

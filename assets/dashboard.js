@@ -24,7 +24,8 @@ function parseHoras(str) {
 async function init() {
   const meta = document.getElementById('meta');
   try {
-    const payload = await cargarDatos('data/ordenes.json');
+    const res = await fetch('data/ordenes.json', { cache: 'no-store' });
+    const payload = await res.json();
     meta.textContent = `${payload.count} órdenes · Última actualización: ${new Date(payload.updatedAt).toLocaleString('es')}`;
     build(payload.orders);
   } catch (err) {

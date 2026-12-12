@@ -614,7 +614,8 @@ function conectarFiltros() {
 
 async function init() {
   try {
-    const payload = await cargarDatos('data/pnp.json');
+    const res = await fetch('data/pnp.json', { cache: 'no-store' });
+    const payload = await res.json();
     state.eventos = payload.eventos.map((e) => {
       const [fecha] = e.fecha.split(' ');
       const [y, m, d] = fecha.split('-').map(Number);
