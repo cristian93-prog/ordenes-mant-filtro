@@ -128,14 +128,14 @@ function estadisticas(orders) {
   return { total, cerradas, abiertas, reprogramadas, pct: total ? Math.round((cerradas / total) * 100) : 0 };
 }
 
-function statsHtml(orders) {
+function statsHtml(orders, compacto = false) {
   const s = estadisticas(orders);
-  const chip = (n, cls, singular, plural) => `<span class="stat-chip ${cls}${n ? '' : ' zero'}">${n} ${n === 1 ? singular : plural}</span>`;
+  const chip = (n, cls, completo, corto) => `<span class="stat-chip ${cls}${n ? '' : ' zero'}" title="${n} ${completo}">${n} ${compacto ? corto : completo}</span>`;
   const titulo = `Cumplimiento: ${s.cerradas} de ${s.total} órdenes ejecutadas (${s.pct}%)`;
-  return `<span class="stat-chip stat-pct" title="${escapeHtml(titulo)}">${s.pct}% cumpl.</span>`
-    + chip(s.cerradas, 'bar-ejecutado', 'cerrada', 'cerradas')
-    + chip(s.abiertas, 'bar-en-curso', 'abierta', 'abiertas')
-    + chip(s.reprogramadas, 'bar-reprogramado', 'reprog.', 'reprog.');
+  return `<span class="stat-chip stat-pct" title="${escapeHtml(titulo)}">${s.pct}%${compacto ? '' : ' cumpl.'}</span>`
+    + chip(s.cerradas, 'bar-ejecutado', 'cerradas', 'cerr.')
+    + chip(s.abiertas, 'bar-en-curso', 'abiertas', 'abier.')
+    + chip(s.reprogramadas, 'bar-reprogramado', 'reprogramadas', 'reprog.');
 }
 
 function mostrarResumen(texto, orders) {
@@ -197,7 +197,7 @@ function renderTimeline(days, emptyMsg) {
     }).join('');
 
     return `<div class="gantt-row">
-      <div class="gantt-row-label" title="${escapeHtml(name)}"><div class="row-name">${escapeHtml(name)}</div><div class="row-stats">${statsHtml(items.map((it) => it.order))}</div></div>
+      <div class="gantt-row-label" title="${escapeHtml(name)}"><div class="row-name">${escapeHtml(name)}</div><div class="row-stats">${statsHtml(items.map((it) => it.order), true)}</div></div>
       <div class="gantt-track" style="min-height:${trackHeight}px;${trackBg}">${barsHtml}</div>
     </div>`;
   }).join('');
