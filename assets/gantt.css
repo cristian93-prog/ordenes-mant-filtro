@@ -58,7 +58,7 @@
 
 .gantt-timeline-header {
   display: flex;
-  padding-left: 200px;
+  padding-left: 230px;
 }
 
 .gantt-day-block {
@@ -97,15 +97,53 @@
 }
 
 .gantt-row-label {
-  width: 200px;
-  flex: 0 0 200px;
+  width: 230px;
+  flex: 0 0 230px;
   padding: 8px 10px;
   font-size: 0.85rem;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
   white-space: normal;
   line-height: 1.25;
   word-break: break-word;
+}
+
+.row-stats,
+.resumen-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.row-stats {
+  margin-top: 4px;
+}
+
+.resumen-stats {
+  display: inline-flex;
+  margin-left: 12px;
+  vertical-align: middle;
+}
+
+.stat-chip {
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.stat-chip.zero {
+  opacity: 0.45;
+}
+
+.stat-pct {
+  font-weight: 700;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--panel);
 }
 
 .gantt-track {

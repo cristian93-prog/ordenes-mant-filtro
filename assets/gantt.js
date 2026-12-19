@@ -119,13 +119,38 @@ function buildEntities(orders, groupBy) {
   return new Map([...map.entries()].sort((a, b) => a[0].localeCompare(b[0], 'es')));
 }
 
+// Cumplimiento = órdenes Ejecutadas / total (misma definición del Dashboard). Cerradas = Ejecutado, abiertas = En Curso.
+function estadisticas(orders) {
+  const total = orders.length;
+  const cerradas = orders.filter((o) => o.Estado === 'Ejecutado').length;
+  const abiertas = orders.filter((o) => o.Estado === 'En Curso').length;
+  const reprogramadas = orders.filter((o) => o.Estado === 'Reprogramado').length;
+  return { total, cerradas, abiertas, reprogramadas, pct: total ? Math.round((cerradas / total) * 100) : 0 };
+}
+
+function statsHtml(orders) {
+  const s = estadisticas(orders);
+  const chip = (n, cls, singular, plural) => `<span class="stat-chip ${cls}${n ? '' : ' zero'}">${n} ${n === 1 ? singular : plural}</span>`;
+  const titulo = `Cumplimiento: ${s.cerradas} de ${s.total} órdenes ejecutadas (${s.pct}%)`;
+  return `<span class="stat-chip stat-pct" title="${escapeHtml(titulo)}">${s.pct}% cumpl.</span>`
+    + chip(s.cerradas, 'bar-ejecutado', 'cerrada', 'cerradas')
+    + chip(s.abiertas, 'bar-en-curso', 'abierta', 'abiertas')
+    + chip(s.reprogramadas, 'bar-reprogramado', 'reprog.', 'reprog.');
+}
+
+function mostrarResumen(texto, orders) {
+  els.resumen.innerHTML = orders.length
+    ? `${escapeHtml(texto)}<span class="resumen-stats">${statsHtml(orders)}</span>`
+    : escapeHtml(texto);
+}
+
 function renderTimeline(days, emptyMsg) {
   const dayStrs = days.map(toDDMMYYYY);
   const rangeOrders = state.orders.filter((o) => dayStrs.includes(o.FechaPrevista));
   const sameDay = dayStrs.length === 1;
-  els.resumen.textContent = sameDay
+  mostrarResumen(sameDay
     ? `${rangeOrders.length} orden(es) el ${dayStrs[0]}`
-    : `${rangeOrders.length} orden(es) entre el ${dayStrs[0]} y el ${dayStrs[dayStrs.length - 1]}`;
+    : `${rangeOrders.length} orden(es) entre el ${dayStrs[0]} y el ${dayStrs[dayStrs.length - 1]}`, rangeOrders);
 
   if (rangeOrders.length === 0) {
     els.container.innerHTML = `<div class="gantt-empty">${emptyMsg}</div>`;
@@ -172,8 +197,8 @@ function renderTimeline(days, emptyMsg) {
     }).join('');
 
     return `<div class="gantt-row">
-      <div class="gantt-row-label" title="${escapeHtml(name)}">${escapeHtml(name)}</div>
-      <div class="gantt-track" style="height:${trackHeight}px;${trackBg}">${barsHtml}</div>
+      <div class="gantt-row-label" title="${escapeHtml(name)}"><div class="row-name">${escapeHtml(name)}</div><div class="row-stats">${statsHtml(items.map((it) => it.order))}</div></div>
+      <div class="gantt-track" style="min-height:${trackHeight}px;${trackBg}">${barsHtml}</div>
     </div>`;
   }).join('');
 
@@ -193,9 +218,9 @@ function renderDaysGrid(days, emptyMsg) {
   const start = days[0];
   const end = days[days.length - 1];
   const sameDay = dayStrs.length === 1;
-  els.resumen.textContent = sameDay
+  mostrarResumen(sameDay
     ? `${rangeOrders.length} orden(es) el ${dayStrs[0]}`
-    : `${rangeOrders.length} orden(es) entre el ${toDDMMYYYY(start)} y el ${toDDMMYYYY(end)}`;
+    : `${rangeOrders.length} orden(es) entre el ${toDDMMYYYY(start)} y el ${toDDMMYYYY(end)}`, rangeOrders);
 
   if (rangeOrders.length === 0) {
     els.container.innerHTML = `<div class="gantt-empty">${emptyMsg}</div>`;
